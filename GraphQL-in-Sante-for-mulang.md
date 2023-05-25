@@ -128,6 +128,19 @@ Please note that this is a very basic example. Depending on your specific requir
 
 This query uses GraphQL's syntax, but also includes JSON-LD context via the `@config` directive, which is similar to how Comunica's GraphQL-LD approach works. The context provides the semantics for the GraphQL query, allowing the system to understand the meaning of the terms used in the query.
 
+Sample query:
+
+```graphql
+
+query withContext @config(context: {"name": "http://www.w3.org/2000/01/rdf-schema#label",
+     "Human": "http://dbpedia.org/ontology/Person"}) 
+{
+ Human {
+    name
+  }
+}
+```
+
 Here's a breakdown of your query:
 
 - `withContext @config(context: {"name": "http://www.w3.org/2000/01/rdf-schema#label", "Human": "http://dbpedia.org/ontology/Person"})`: This part of the query sets the JSON-LD context. It maps the term "name" to the RDF property `rdfs:label`, and the term "Human" to the RDF class `dbpedia:Person`.
