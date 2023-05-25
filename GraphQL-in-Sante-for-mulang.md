@@ -2,4 +2,138 @@
 
 
 
-## Purpose --> To develop a specification that uses URIs in GraphQL
+# Purpose 
+
+### To develop a specification that uses URIs in GraphQL
+
+<br>
+
+# Initial Study
+
+### After analyzing the content of both pages, here are the main differences between the GraphQL-LD approach by Comunica and the GraphQL approach by Stardog:
+
+1. **Query Language and Data Source:**
+   - Comunica's GraphQL-LD uses GraphQL as a query language for Linked Data, which means it queries data that is structured using RDF (Resource Description Framework). It uses JSON-LD (JSON for Linking Data) context to interpret the GraphQL queries.
+   - Stardog's GraphQL, on the other hand, is a query language specifically designed for their database. It allows users to query data stored in a Stardog database using GraphQL.
+
+2. **Implementation:**
+   - Comunica's GraphQL-LD is a client-side approach. It translates GraphQL queries to SPARQL (a query language for RDF) before executing them against any SPARQL endpoint.
+   - Stardog's GraphQL is a server-side approach. It translates GraphQL queries into SPARQL queries internally within the Stardog database.
+
+3. **Use of Context:**
+   - In GraphQL-LD, the JSON-LD context plays a crucial role. It provides the semantics for the GraphQL queries, allowing the system to understand the meaning of the terms used in the query.
+   - In Stardog's GraphQL, the context is defined by the database schema. The schema provides the structure and types for the data, which guides the formation of the GraphQL queries.
+
+4. **Flexibility:**
+   - Comunica's GraphQL-LD is designed to be flexible and adaptable. It can query multiple heterogeneous data sources at the same time.
+   - Stardog's GraphQL is more rigid in terms of data sources. It is designed to work specifically with data stored in a Stardog database.
+
+5. **Target Users:**
+   - GraphQL-LD is aimed at developers who want to query Linked Data using GraphQL without needing to understand SPARQL or RDF.
+   - Stardog's GraphQL is aimed at users of the Stardog database who want to use GraphQL as a query language.
+
+While both approaches use GraphQL, they target different use cases and data sources. GraphQL-LD is more about querying Linked Data using GraphQL, while Stardog's GraphQL is about using GraphQL to query a Stardog database.
+
+<br>
+
+### Here are some similarities between the GraphQL-LD approach by Comunica and the GraphQL approach by Stardog:
+
+
+1. **Use of GraphQL:** Both approaches use GraphQL as the query language. GraphQL is a powerful query language for APIs and a runtime for executing those queries with your existing data.
+
+2. **Translation to SPARQL:** Both systems translate GraphQL queries into SPARQL, a query language for RDF. This allows them to leverage the power and flexibility of SPARQL while providing a simpler and more intuitive query interface through GraphQL.
+
+3. **Schema-Based:** Both approaches are schema-based. In GraphQL-LD, the schema is provided by the JSON-LD context, while in Stardog's GraphQL, it's provided by the database schema. In both cases, the schema provides the structure and types for the data, guiding the formation of the GraphQL queries.
+
+4. **Data Retrieval:** Both systems are designed to retrieve data from databases or data sources based on the GraphQL queries. They provide a structured and efficient way to fetch data.
+
+5. **Targeted at Developers:** Both GraphQL-LD and Stardog's GraphQL are designed with developers in mind, providing tools and interfaces that make it easier to query and manipulate data.
+
+6. **Semantic Web Technologies:** Both approaches leverage Semantic Web technologies. GraphQL-LD uses JSON-LD for linking data, while Stardog's GraphQL operates on data stored in a Stardog database, which supports RDF and other Semantic Web standards.
+
+While they have different implementations and target different use cases, both GraphQL-LD and Stardog's GraphQL share a common foundation in GraphQL and Semantic Web technologies. They both aim to make it easier and more efficient to query and retrieve data.
+
+
+# Synopsis of the Purpose
+
+### This specification assumes that you're using GraphQL to query a database or API that supports URIs as identifiers for resources.
+
+To use URIs in GraphQL in a Java Spring Boot application, you would typically define a GraphQL schema that includes fields for the URIs, and then implement resolvers that fetch the data associated with those URIs. Here's a basic example of how you might do this:
+
+1. **Add Dependencies:** First, you need to add the necessary dependencies to your `pom.xml` file. You'll need `graphql-spring-boot-starter`, `graphql-java-tools`, and `spring-boot-starter-web`.
+
+```xml
+<dependencies>
+    <!-- other dependencies -->
+
+    <dependency>
+        <groupId>com.graphql-java</groupId>
+        <artifactId>graphql-spring-boot-starter</artifactId>
+        <version>latest_version</version>
+    </dependency>
+    <dependency>
+        <groupId>com.graphql-java</groupId>
+        <artifactId>graphql-java-tools</artifactId>
+        <version>latest_version</version>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+</dependencies>
+```
+
+2. **Define GraphQL Schema:** Next, define your GraphQL schema. This schema defines the structure of your data and the operations that clients can perform. In this case, you might have a `URI` type with fields for the URI itself and any other data you want to associate with it. Here's an example schema (`schema.graphqls`):
+
+```graphql
+type Query {
+    uri(id: ID!): URI
+}
+
+type URI {
+    id: ID!
+    uri: String!
+    description: String
+}
+```
+
+3. **Implement Resolvers:** Now you need to implement the resolvers that fetch the data for your URIs. In Spring Boot, you would typically do this by creating a `@Component` that implements `GraphQLQueryResolver` (for queries) and/or `GraphQLMutationResolver` (for mutations). Here's an example:
+
+```java
+@Component
+public class URIQueryResolver implements GraphQLQueryResolver {
+    private URIService uriService;
+
+    public URIQueryResolver(URIService uriService) {
+        this.uriService = uriService;
+    }
+
+    public URI getUri(String id) {
+        return uriService.getUri(id);
+    }
+}
+```
+
+In this example, `URIService` is a Spring service that fetches `URI` objects from your data source. You would need to implement this service yourself based on your specific data source and requirements.
+
+4. **Start the Server:** Finally, you can start your Spring Boot server and it will automatically start a GraphQL server at `/graphql` on the same port. You can then send GraphQL queries to this endpoint to fetch your URIs.
+
+Please note that this is a very basic example. Depending on your specific requirements, you might need to add more types to your schema, implement more complex resolvers, handle errors, etc. Also, remember to replace `latest_version` with the actual version of the dependencies.
+
+
+# Experimental Study 
+
+### Query merge of the approaches by Comunica's GraphQL-LD and Stardog's GraphQL.
+
+
+This query uses GraphQL's syntax, but also includes JSON-LD context via the `@config` directive, which is similar to how Comunica's GraphQL-LD approach works. The context provides the semantics for the GraphQL query, allowing the system to understand the meaning of the terms used in the query.
+
+Here's a breakdown of your query:
+
+- `withContext @config(context: {"name": "http://www.w3.org/2000/01/rdf-schema#label", "Human": "http://dbpedia.org/ontology/Person"})`: This part of the query sets the JSON-LD context. It maps the term "name" to the RDF property `rdfs:label`, and the term "Human" to the RDF class `dbpedia:Person`.
+
+- `Human { name }`: This part of the query is standard GraphQL syntax. It requests all "Human" resources (which, according to the context, are resources of type `dbpedia:Person`), and for each one, it requests the "name" property (which, according to the context, is the `rdfs:label` property).
+
+This type of query would allow you to use GraphQL to query Linked Data, similar to Comunica's GraphQL-LD approach, while also being compatible with a GraphQL server like Stardog's, assuming the server supports the `@config` directive or a similar mechanism for providing JSON-LD context.
+
+However, please note that the actual implementation would depend on the specific capabilities of your GraphQL server and your data source. Not all GraphQL servers support directives like `@config`, and not all data sources support RDF or JSON-LD.
