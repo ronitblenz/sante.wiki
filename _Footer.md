@@ -1,0 +1,1 @@
+Documented by @ronitblenz ~ 2023 for DBpedia Association
